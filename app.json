@@ -1,0 +1,38 @@
+{
+  "id": "6050f4d6-da7f-4d44-9636-cefb3811b988",
+  "name": "Madhav_Payrollextended",
+  "publisher": "Default Publisher",
+  "version": "1.0.0.0",
+  "brief": "",
+  "description": "",
+  "privacyStatement": "",
+  "EULA": "",
+  "help": "",
+  "url": "",
+  "logo": "",
+  "dependencies": [{
+      "id": "57572b95-862d-4a2a-8eaf-d38130aca4fa",
+      "name": "Payroll",
+      "publisher": "Dhyey Consulting Services Pvt. Ltd.",
+      "version": "1.0.8.2"
+    }
+  ],
+  "screenshots": [],
+  "platform": "1.0.0.0",
+  "application": "29.0.0.0",
+  "idRanges": [
+    {
+      "from": 70100,
+      "to": 70149
+    }
+  ],
+  "resourceExposurePolicy": {
+    "allowDebugging": true,
+    "allowDownloadingSource": true,
+    "includeSourceInSymbolFile": true
+  },
+  "runtime": "18.0",
+  "features": [
+    "NoImplicitWith"
+  ]
+}
