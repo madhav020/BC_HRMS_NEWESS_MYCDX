@@ -5285,4 +5285,23 @@ codeunit 70101 "WebMobile Ess Api"
         exit(ResultText);
     end;
 
+     procedure GetRegularizationTypes(): Text
+    var
+        AttRegSetup: Record "D01 Attandance Reg. Setup";
+        ResultArray: JsonArray;
+        EmptyToken: JsonToken;
+        ApiHelper: Codeunit "D01 Api Helper";
+    begin
+        Clear(ResultArray);
+
+        if not AttRegSetup.FindSet() then
+            exit(ApiHelper.CreateResponse(false, 'No regularization types found.', '', EmptyToken));
+
+        repeat
+            ResultArray.Add(Format(AttRegSetup."Regularization Type"));
+        until AttRegSetup.Next() = 0;
+
+        exit(ApiHelper.CreateResponse(true, 'Regularization types fetched successfully.', 'data', ResultArray.AsToken()));
+    end;
+
 }
