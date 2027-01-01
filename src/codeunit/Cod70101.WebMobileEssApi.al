@@ -1345,9 +1345,71 @@ codeunit 70101 "WebMobile Ess Api"
                 'Leave withdrawal is not allowed for the current leave status.'));
     end;
 
-    procedure GetEmployeeHolidayList(EmployeeNo: Text): Text
+    // procedure GetEmployeeHolidayList(EmployeeNo: Text): Text
+    // var
+    //     Employee: Record "D01 HR Employee";
+    //     HolidayHeader: Record "D01 HR Holidays Header";
+    //     HolidayLine: Record "D01 HR Holidays Line";
+
+    //     ApiHelper: Codeunit "D01 Api Helper";
+    //     DataObj: JsonObject;
+    //     HolidayArray: JsonArray;
+    //     HolidayObj: JsonObject;
+
+    //     DataToken: JsonToken;
+
+    //     LocationCode: Code[20];
+    //     YearCode: Code[20];
+    // begin
+
+    //     if not Employee.Get(EmployeeNo) then
+    //         Error('Employee not found');
+
+    //     LocationCode := Employee."D01 Base Location";
+
+    //     if LocationCode = '' then
+    //         Error('location not defined for employee');
+
+    //     YearCode := GetFinancialYearCode(Today);
+
+    //     HolidayHeader.Reset();
+    //     HolidayHeader.SetRange("D01 Location Code", LocationCode);
+    //     HolidayHeader.SetRange("D01 Year Code", YearCode);
+
+    //     if not HolidayHeader.FindFirst() then
+    //         Error('Holiday master not found.');
+
+    //     HolidayLine.Reset();
+    //     HolidayLine.SetRange("D01 Location Code", LocationCode);
+    //     HolidayLine.SetRange("D01 Year Code", YearCode);
+
+    //     if HolidayLine.FindSet() then begin
+    //         repeat
+    //             Clear(HolidayObj);
+
+    //             HolidayObj.Add('Date', HolidayLine."D01 Date");
+    //             HolidayObj.Add('Description', HolidayLine."D01 Description");
+
+    //             HolidayArray.Add(HolidayObj);
+
+    //         until HolidayLine.Next() = 0;
+
+    //         // DataObj.Add('employeeNo', Employee."D01 No.");
+    //         DataObj.Add('locationCode', LocationCode);
+    //         DataObj.Add('yearCode', YearCode);
+    //         DataObj.Add('holidays', HolidayArray);
+
+    //         DataToken := DataObj.AsToken();
+
+    //         exit(ApiHelper.SuccessResponse('Holiday list fetched successfully', DataToken));
+    //     end else begin
+    //         exit(ApiHelper.ErrorResponse('No Holidays found'));
+    //     end;
+
+    // end;
+
+    procedure GetHolidayList(LocationCode: Text): Text
     var
-        Employee: Record "D01 HR Employee";
         HolidayHeader: Record "D01 HR Holidays Header";
         HolidayLine: Record "D01 HR Holidays Line";
 
@@ -1357,18 +1419,11 @@ codeunit 70101 "WebMobile Ess Api"
         HolidayObj: JsonObject;
 
         DataToken: JsonToken;
-
-        LocationCode: Code[20];
         YearCode: Code[20];
     begin
 
-        if not Employee.Get(EmployeeNo) then
-            Error('Employee not found');
-
-        LocationCode := Employee."D01 Base Location";
-
         if LocationCode = '' then
-            Error('location not defined for employee');
+            exit(ApiHelper.ErrorResponse('Location Code is required.'));
 
         YearCode := GetFinancialYearCode(Today);
 
@@ -1382,6 +1437,7 @@ codeunit 70101 "WebMobile Ess Api"
         HolidayLine.Reset();
         HolidayLine.SetRange("D01 Location Code", LocationCode);
         HolidayLine.SetRange("D01 Year Code", YearCode);
+        HolidayLine.SetFilter("D01 Date", '>=%1', Today);
 
         if HolidayLine.FindSet() then begin
             repeat
@@ -1394,8 +1450,7 @@ codeunit 70101 "WebMobile Ess Api"
 
             until HolidayLine.Next() = 0;
 
-            // DataObj.Add('employeeNo', Employee."D01 No.");
-            DataObj.Add('locationCode', LocationCode);
+            // DataObj.Add('locationCode', LocCode);
             DataObj.Add('yearCode', YearCode);
             DataObj.Add('holidays', HolidayArray);
 
@@ -1403,9 +1458,8 @@ codeunit 70101 "WebMobile Ess Api"
 
             exit(ApiHelper.SuccessResponse('Holiday list fetched successfully', DataToken));
         end else begin
-            exit(ApiHelper.ErrorResponse('No Holidays found'));
+            exit(ApiHelper.ErrorResponse('No upcoming holidays found'));
         end;
-
     end;
 
     local procedure GetFinancialYearCode(CheckDate: Date): Code[20]
@@ -5237,7 +5291,7 @@ codeunit 70101 "WebMobile Ess Api"
 
     procedure GetCurrentMonthLeaveCount(employeeNo: Code[20]; monthStartDate: Date; monthEndDate: Date): Text
     var
-        LeaveHeader: Record "D01 HR Leave Request"; 
+        LeaveHeader: Record "D01 HR Leave Request";
         LeaveLine: Record "D01 HR Leave Request Line";
         AppliedRequestCount: Integer;
         TotalLeaveDays: Decimal;
@@ -5265,12 +5319,12 @@ codeunit 70101 "WebMobile Ess Api"
 
                 LeaveLine.SetFilter("D01 Start Date", '<=%1', monthEndDate);
                 LeaveLine.SetFilter("D01 End Date", '>=%1', monthStartDate);
-                
+
                 if LeaveLine.FindSet() then begin
                     AppliedRequestCount += 1;
                     repeat
-                     LeaveLine.CalcFields("D01 Leave");
-                    TotalLeaveDays += LeaveLine."D01 Leave";
+                        LeaveLine.CalcFields("D01 Leave");
+                        TotalLeaveDays += LeaveLine."D01 Leave";
                     until LeaveLine.Next() = 0;
                 end;
             until LeaveHeader.Next() = 0;
@@ -5285,7 +5339,7 @@ codeunit 70101 "WebMobile Ess Api"
         exit(ResultText);
     end;
 
-     procedure GetRegularizationTypes(): Text
+    procedure GetRegularizationTypes(): Text
     var
         AttRegSetup: Record "D01 Attandance Reg. Setup";
         ResultArray: JsonArray;
